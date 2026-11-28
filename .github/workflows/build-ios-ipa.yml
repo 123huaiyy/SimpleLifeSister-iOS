@@ -1,0 +1,59 @@
+name: Build Unsigned iOS IPA Shell
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer || true
+          xcodebuild -version
+
+      - name: Ensure XcodeGen and Generate Project
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          mkdir -p www
+          if [ ! -f www/index.html ]; then
+            echo '<!DOCTYPE html><html><body style="background:#000;color:#fff;font-family:sans-serif">Placeholder shell — run pack-ipa.ps1 on Windows to inject www assets.</body></html>' > www/index.html
+          fi
+          xcodegen generate
+
+      - name: Build Unsigned App Bundle
+        run: |
+          xcodebuild \
+            -project SimpleLifeSister.xcodeproj \
+            -scheme SimpleLifeSister \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=NO \
+            build
+
+      - name: Package Unsigned IPA
+        run: |
+          mkdir -p ipa_out/Payload
+          cp -R build/Build/Products/Release-iphoneos/SimpleLifeSister.app ipa_out/Payload/
+          cd ipa_out
+          zip -r -y ../SimpleLifeSister-Shell.ipa Payload
+          ls -lh ../SimpleLifeSister-Shell.ipa
+
+      - name: Upload SimpleLifeSister-Shell.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: SimpleLifeSister-Shell-IPA
+          path: SimpleLifeSister-Shell.ipa
+          retention-days: 30

@@ -1,0 +1,244 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		100000010000000000000001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000010000000000000001 /* AppDelegate.swift */; };
+		100000020000000000000001 /* GameViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000020000000000000001 /* GameViewController.swift */; };
+		100000030000000000000001 /* LocalWebServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000030000000000000001 /* LocalWebServer.swift */; };
+		100000040000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 200000040000000000000001 /* Assets.xcassets */; };
+		100000050000000000000001 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 200000050000000000000001 /* LaunchScreen.storyboard */; };
+		100000060000000000000001 /* www in Resources */ = {isa = PBXBuildFile; fileRef = 200000060000000000000001 /* www */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		200000000000000000000001 /* SimpleLifeSister.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SimpleLifeSister.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		200000010000000000000001 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		200000020000000000000001 /* GameViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewController.swift; sourceTree = "<group>"; };
+		200000030000000000000001 /* LocalWebServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalWebServer.swift; sourceTree = "<group>"; };
+		200000040000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		200000050000000000000001 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		200000060000000000000001 /* www */ = {isa = PBXFileReference; lastKnownFileType = folder; path = ../www; sourceTree = "<group>"; };
+		200000070000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		300000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		400000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				400000020000000000000001 /* SimpleLifeSister */,
+				200000060000000000000001 /* www */,
+				400000030000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		400000020000000000000001 /* SimpleLifeSister */ = {
+			isa = PBXGroup;
+			children = (
+				200000010000000000000001 /* AppDelegate.swift */,
+				200000020000000000000001 /* GameViewController.swift */,
+				200000030000000000000001 /* LocalWebServer.swift */,
+				200000040000000000000001 /* Assets.xcassets */,
+				200000050000000000000001 /* LaunchScreen.storyboard */,
+				200000070000000000000001 /* Info.plist */,
+			);
+			path = SimpleLifeSister;
+			sourceTree = "<group>";
+		};
+		400000030000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000001 /* SimpleLifeSister.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		500000010000000000000001 /* SimpleLifeSister */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 600000020000000000000001 /* Build configuration list for PBXNativeTarget "SimpleLifeSister" */;
+			buildPhases = (
+				700000010000000000000001 /* Sources */,
+				300000010000000000000001 /* Frameworks */,
+				800000010000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SimpleLifeSister;
+			productName = SimpleLifeSister;
+			productReference = 200000000000000000000001 /* SimpleLifeSister.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		900000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					500000010000000000000001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = 600000010000000000000001 /* Build configuration list for PBXProject "SimpleLifeSister" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh_CN;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				zh-Hans,
+				Base,
+			);
+			mainGroup = 400000010000000000000001;
+			productRefGroup = 400000030000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				500000010000000000000001 /* SimpleLifeSister */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		800000010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000040000000000000001 /* Assets.xcassets in Resources */,
+				100000050000000000000001 /* LaunchScreen.storyboard in Resources */,
+				100000060000000000000001 /* www in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		700000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000010000000000000001 /* AppDelegate.swift in Sources */,
+				100000020000000000000001 /* GameViewController.swift in Sources */,
+				100000030000000000000001 /* LocalWebServer.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A00000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A00000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A00000030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 4;
+				ENABLE_BITCODE = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SimpleLifeSister/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.4.1;
+				PRODUCT_BUNDLE_IDENTIFIER = nlch.game.imouto.mz;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A00000040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 4;
+				ENABLE_BITCODE = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SimpleLifeSister/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.4.1;
+				PRODUCT_BUNDLE_IDENTIFIER = nlch.game.imouto.mz;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		600000010000000000000001 /* Build configuration list for PBXProject "SimpleLifeSister" */ = {
+			isa = XCBuildConfigurationList;
+			buildConfigurations = (
+				A00000010000000000000001 /* Debug */,
+				A00000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		600000020000000000000001 /* Build configuration list for PBXNativeTarget "SimpleLifeSister" */ = {
+			isa = XCBuildConfigurationList;
+			buildConfigurations = (
+				A00000030000000000000001 /* Debug */,
+				A00000040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 900000010000000000000001 /* Project object */;
+}

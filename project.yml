@@ -1,0 +1,36 @@
+name: SimpleLifeSister
+options:
+  bundleIdPrefix: nlch.game.imouto
+  deploymentTarget:
+    iOS: "14.0"
+  xcodeVersion: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MACCATALYST: "NO"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+targets:
+  SimpleLifeSister:
+    type: application
+    platform: iOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: SimpleLifeSister
+        excludes:
+          - "*.plist"
+      - path: www
+        type: folder
+        optional: true
+    info:
+      path: SimpleLifeSister/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: nlch.game.imouto.mz
+        PRODUCT_NAME: SimpleLifeSister
+        INFOPLIST_FILE: SimpleLifeSister/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        ENABLE_BITCODE: "NO"
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
