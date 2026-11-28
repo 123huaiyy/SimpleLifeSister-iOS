@@ -6,6 +6,8 @@ import os
 final class LocalWebServer {
     private var listener: NWListener?
     private let queue = DispatchQueue(label: "nlch.game.imouto.webserver", qos: .userInitiated)
+    private let streamQueue = DispatchQueue(label: "nlch.game.imouto.stream", qos: .userInitiated, attributes: .concurrent)
+    private let streamSemaphore = DispatchSemaphore(value: 16)
     private let bundleWwwRoot: URL
     private let documentsRoot: URL
     private let saveRoot: URL
@@ -33,6 +35,22 @@ final class LocalWebServer {
         try? fm.createDirectory(at: saveRoot, withIntermediateDirectories: true)
         try? fm.createDirectory(at: snapshotRoot, withIntermediateDirectories: true)
         try? fm.createDirectory(at: announcementsRoot, withIntermediateDirectories: true)
+        seedInitialSavesIfNeeded()
+    }
+
+    private func seedInitialSavesIfNeeded() {
+        let fm = FileManager.default
+        let seedDir = bundleWwwRoot.appendingPathComponent("seed_save", isDirectory: true)
+        guard let items = try? fm.contentsOfDirectory(at: seedDir, includingPropertiesForKeys: [.isRegularFileKey]) else {
+            return
+        }
+        for srcUrl in items {
+            if srcUrl.hasDirectoryPath { continue }
+            let dstUrl = saveRoot.appendingPathComponent(srcUrl.lastPathComponent)
+            if !fm.fileExists(atPath: dstUrl.path) {
+                try? fm.copyItem(at: srcUrl, to: dstUrl)
+            }
+        }
     }
 
     var saveDirectoryURL: URL { saveRoot }
@@ -532,32 +550,43 @@ final class LocalWebServer {
             return
         }
 
-        guard let handle = try? FileHandle(forReadingFrom: targetUrl) else {
-            sendSimple(connection, status: 500, text: "Read Error")
-            return
-        }
-        try? handle.seek(toOffset: start)
-
-        connection.send(content: Data(headStr.utf8), completion: .contentProcessed { [weak self] err in
-            if err != nil {
-                try? handle.close()
+        streamQueue.async { [weak self] in
+            guard let self = self else {
                 connection.cancel()
                 return
             }
-            self?.streamFileChunks(connection, handle: handle, remaining: contentLength)
-        })
+            self.streamSemaphore.wait()
+            guard let handle = try? FileHandle(forReadingFrom: targetUrl) else {
+                self.streamSemaphore.signal()
+                self.sendSimple(connection, status: 500, text: "Read Error")
+                return
+            }
+            try? handle.seek(toOffset: start)
+
+            connection.send(content: Data(headStr.utf8), completion: .contentProcessed { [weak self] err in
+                if err != nil {
+                    try? handle.close()
+                    self?.streamSemaphore.signal()
+                    connection.cancel()
+                    return
+                }
+                self?.streamFileChunks(connection, handle: handle, remaining: contentLength)
+            })
+        }
     }
 
     private func streamFileChunks(_ connection: NWConnection, handle: FileHandle, remaining: UInt64) {
         if remaining == 0 {
             try? handle.close()
+            streamSemaphore.signal()
             connection.cancel()
             return
         }
         let chunkSize = Int(min(remaining, 262144))
-        let data = handle.readData(ofLength: chunkSize)
+        let data = (try? handle.read(upToCount: chunkSize)) ?? Data()
         if data.isEmpty {
             try? handle.close()
+            streamSemaphore.signal()
             connection.cancel()
             return
         }
@@ -565,6 +594,7 @@ final class LocalWebServer {
         connection.send(content: data, completion: .contentProcessed { [weak self] err in
             if err != nil {
                 try? handle.close()
+                self?.streamSemaphore.signal()
                 connection.cancel()
                 return
             }

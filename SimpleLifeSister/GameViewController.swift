@@ -6,6 +6,8 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
     private let server = LocalWebServer()
     private var webView: WKWebView!
     private var observers: [NSObjectProtocol] = []
+    private var lastTerminationTime: Date?
+    private var recentTerminations: Int = 0
 
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
@@ -80,7 +82,14 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
         ) { [weak self] _ in
             self?.openSaveShareSheet()
         }
-        observers = [o1, o2]
+        let o3 = NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.webView?.evaluateJavaScript("window.__iosOnMemoryWarning && window.__iosOnMemoryWarning();", completionHandler: nil)
+        }
+        observers = [o1, o2, o3]
     }
 
     private func openExternalUrl(_ urlStr: String) {
@@ -127,6 +136,32 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
     }
 
     // MARK: - WKNavigationDelegate
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        let now = Date()
+        if let last = lastTerminationTime, now.timeIntervalSince(last) < 15.0 {
+            recentTerminations += 1
+        } else {
+            recentTerminations = 1
+        }
+        lastTerminationTime = now
+
+        if recentTerminations <= 2 {
+            webView.reload()
+            return
+        }
+
+        let alert = UIAlertController(
+            title: "Memory Warning",
+            message: "The WebView restarted due to graphics memory pressure. Reload game?",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "Reload", style: .default) { _ in
+            self.recentTerminations = 0
+            webView.reload()
+        })
+        topPresenter().present(alert, animated: true)
+    }
+
     func webView(
         _ webView: WKWebView,
         decidePolicyFor navigationAction: WKNavigationAction,
