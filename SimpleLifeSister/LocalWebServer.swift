@@ -310,6 +310,12 @@ final class LocalWebServer {
         case "/___ios_api/memory":
             sendJson(connection, status: 200, obj: currentMemoryMetrics())
 
+        case "/___ios_api/trace":
+            if let text = String(data: body, encoding: .utf8), !text.isEmpty {
+                appendTrace("[JS] \(text)")
+            }
+            sendSimple(connection, status: 200, text: "ok")
+
         case "/___ios_api/open_url":
             if let obj = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
                let urlStr = obj["url"] as? String {
@@ -465,6 +471,54 @@ final class LocalWebServer {
             }
         }
         return result
+    }
+
+    private let traceQueue = DispatchQueue(label: "com.simplelifesister.trace")
+    private lazy var traceFormatter: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+
+    func traceMemorySummary() -> String {
+        let m = currentMemoryMetrics()
+        let used = (m["footprintMB"] as? Int) ?? -1
+        let avail = (m["availableMB"] as? Int) ?? -1
+        let ratio = (m["usedRatio"] as? Double) ?? -1
+        return "fp=\(used)MB avail=\(avail)MB ratio=\(ratio)"
+    }
+
+    func appendTrace(_ message: String) {
+        let timestamp = Date()
+        traceQueue.async { [self, saveRoot] in
+            let line = "[\(traceFormatter.string(from: timestamp))] \(message)\n"
+            let fileURL = saveRoot.appendingPathComponent("crash_trace.log")
+            guard let data = line.data(using: .utf8) else { return }
+            let fm = FileManager.default
+            try? fm.createDirectory(at: saveRoot, withIntermediateDirectories: true)
+            if !fm.fileExists(atPath: fileURL.path) {
+                try? data.write(to: fileURL, options: .atomic)
+                return
+            }
+            if let attrs = try? fm.attributesOfItem(atPath: fileURL.path),
+               let size = attrs[.size] as? NSNumber,
+               size.int64Value > 600_000,
+               let existing = try? Data(contentsOf: fileURL) {
+                let keepStart = max(0, existing.count - 300_000)
+                var trimmed = existing.subdata(in: keepStart..<existing.count)
+                if let nl = trimmed.firstIndex(of: 0x0A) {
+                    trimmed = trimmed.subdata(in: trimmed.index(after: nl)..<trimmed.count)
+                }
+                trimmed.append(data)
+                try? trimmed.write(to: fileURL, options: .atomic)
+                return
+            }
+            if let handle = try? FileHandle(forWritingTo: fileURL) {
+                defer { try? handle.close() }
+                _ = try? handle.seekToEnd()
+                try? handle.write(contentsOf: data)
+            }
+        }
     }
 
     private func currentMemoryMetrics() -> [String: Any] {

@@ -19,10 +19,17 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
         super.viewDidLoad()
         view.backgroundColor = .black
 
+        let info = Bundle.main.infoDictionary
+        let ver = (info?["CFBundleShortVersionString"] as? String) ?? "?"
+        let build = (info?["CFBundleVersion"] as? String) ?? "?"
+        let physMB = ProcessInfo.processInfo.physicalMemory / (1024 * 1024)
+        server.appendTrace("[Swift] viewDidLoad v\(ver)(\(build)) iOS=\(UIDevice.current.systemVersion) physMB=\(physMB) mem=\(server.traceMemorySummary())")
+
         setupWebView()
         registerNotifications()
 
         server.start { [weak self] port in
+            self?.server.appendTrace("[Swift] LocalWebServer ready port=\(port)")
             DispatchQueue.main.async {
                 guard let self = self,
                       let url = URL(string: "http://127.0.0.1:\(port)/index.html") else { return }
@@ -87,9 +94,24 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
             object: nil,
             queue: .main
         ) { [weak self] _ in
+            self?.server.appendTrace("[Swift] didReceiveMemoryWarning \(self?.server.traceMemorySummary() ?? "")")
             self?.webView?.evaluateJavaScript("window.__iosOnMemoryWarning && window.__iosOnMemoryWarning();", completionHandler: nil)
         }
-        observers = [o1, o2, o3]
+        let o4 = NotificationCenter.default.addObserver(
+            forName: UIApplication.willResignActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.server.appendTrace("[Swift] willResignActive \(self?.server.traceMemorySummary() ?? "")")
+        }
+        let o5 = NotificationCenter.default.addObserver(
+            forName: UIApplication.willTerminateNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.server.appendTrace("[Swift] willTerminate \(self?.server.traceMemorySummary() ?? "")")
+        }
+        observers = [o1, o2, o3, o4, o5]
     }
 
     private func openExternalUrl(_ urlStr: String) {
@@ -124,6 +146,10 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
         guard let body = message.body as? [String: Any],
               let action = body["action"] as? String else { return }
         switch action {
+        case "trace":
+            if let text = body["line"] as? String, !text.isEmpty {
+                server.appendTrace("[JS-WK] \(text)")
+            }
         case "openUrl":
             if let urlStr = body["url"] as? String {
                 openExternalUrl(urlStr)
@@ -136,6 +162,14 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
     }
 
     // MARK: - WKNavigationDelegate
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        server.appendTrace("[Swift] didFail \(error.localizedDescription)")
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        server.appendTrace("[Swift] didFailProvisional \(error.localizedDescription)")
+    }
+
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         let now = Date()
         if let last = lastTerminationTime, now.timeIntervalSince(last) < 15.0 {
@@ -144,6 +178,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
             recentTerminations = 1
         }
         lastTerminationTime = now
+        server.appendTrace("[Swift] webViewWebContentProcessDidTerminate count=\(recentTerminations) \(server.traceMemorySummary())")
 
         if recentTerminations <= 2 {
             webView.reload()
@@ -151,13 +186,16 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
         }
 
         let alert = UIAlertController(
-            title: "Memory Warning",
-            message: "The WebView restarted due to graphics memory pressure. Reload game?",
+            title: "页面进程已重置",
+            message: "Web 内容因系统内存或图形限制连续中止。诊断日志已保存至「文件 App -> 简单生活 -> sister_save -> crash_trace.log」。",
             preferredStyle: .alert
         )
-        alert.addAction(UIAlertAction(title: "Reload", style: .default) { _ in
-            self.recentTerminations = 0
+        alert.addAction(UIAlertAction(title: "重新加载", style: .default) { [weak self] _ in
+            self?.recentTerminations = 0
             webView.reload()
+        })
+        alert.addAction(UIAlertAction(title: "导出日志/存档", style: .default) { [weak self] _ in
+            self?.openSaveShareSheet()
         })
         topPresenter().present(alert, animated: true)
     }
