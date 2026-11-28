@@ -27,6 +27,7 @@ jobs:
             echo '<!DOCTYPE html><html><body style="background:#000;color:#fff;font-family:sans-serif">Placeholder shell — run pack-ipa.ps1 on Windows to inject www assets.</body></html>' > www/index.html
           fi
           xcodegen generate
+          git diff --exit-code -- SimpleLifeSister/Info.plist
 
       - name: Build Unsigned App Bundle
         run: |

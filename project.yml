@@ -22,8 +22,6 @@ targets:
       - path: www
         type: folder
         optional: true
-    info:
-      path: SimpleLifeSister/Info.plist
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: nlch.game.imouto.mz
