@@ -187,7 +187,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
 
         let alert = UIAlertController(
             title: "页面进程已重置",
-            message: "Web 内容因系统内存或图形限制连续中止。诊断日志已保存至「文件 App -> 简单生活 -> sister_save -> crash_trace.log」。",
+            message: "WebKit 内容进程连续退出。诊断日志已保存至「文件 App -> 简单生活 -> sister_save -> crash_trace.log」。",
             preferredStyle: .alert
         )
         alert.addAction(UIAlertAction(title: "重新加载", style: .default) { [weak self] _ in

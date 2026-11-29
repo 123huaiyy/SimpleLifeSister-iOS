@@ -482,10 +482,9 @@ final class LocalWebServer {
 
     func traceMemorySummary() -> String {
         let m = currentMemoryMetrics()
-        let used = (m["footprintMB"] as? Int) ?? -1
-        let avail = (m["availableMB"] as? Int) ?? -1
-        let ratio = (m["usedRatio"] as? Double) ?? -1
-        return "fp=\(used)MB avail=\(avail)MB ratio=\(ratio)"
+        let used = (m["appImpact"] as? Int) ?? -1
+        let avail = (m["avail"] as? Int) ?? -1
+        return "hostFootprint=\(used)MB hostAvailable=\(avail)MB"
     }
 
     func appendTrace(_ message: String) {
